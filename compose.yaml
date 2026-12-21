@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: skillhub_mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: skillhub_phpmyadmin
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT}:80"
+    depends_on:
+      - mysql
+
+  php:
+    image: php:8.4-apache
+    container_name: skillhub_php
+    ports:
+      - "127.0.0.1:${PHP_PORT}:80"
+    volumes:
+      - ./src:/var/www/html
+
+volumes:
+  mysql_data:

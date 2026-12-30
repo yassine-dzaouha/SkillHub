@@ -1,38 +1,51 @@
-# SkillHub — Starter Docker
+# SkillHub
 
-Environnement de développement PHP 8.4 (Apache), MySQL 8.0 et phpMyAdmin.
+Petite application web pour gérer une liste de compétences (skills).
 
-## Prérequis
+## Fonctionnalités
+- Afficher la liste des compétences
+- Ajouter une compétence (nom, catégorie, niveau)
+- Modifier une compétence
+- Supprimer une compétence
 
-- Docker et Docker Compose
+## Technologies
+HTML, Tailwind CSS, PHP, MySQL, Docker Compose, phpMyAdmin
 
-## Démarrage
+## Structure du projet
+```
+skillhub-php/
+├── .env                 # paramètres de la base de données
+├── docker-compose.yml   # services web, db et phpmyadmin
+├── Dockerfile           # PHP + Apache + extensions MySQL
+├── db/
+│   ├── schema.sql       # création de la table
+│   └── seed.sql         # données d'exemple
+└── src/
+    ├── db.php           # connexion à la base
+    ├── index.php        # afficher la liste
+    ├── add.php          # ajouter
+    ├── edit.php         # modifier
+    └── delete.php       # supprimer
+```
 
-1. Copier `.env.example` vers `.env` si ce dernier est absent.
-2. Modifier le mot de passe MySQL dans `.env`.
-3. Démarrer les services : `docker compose up -d`.
-4. Installer le pilote PDO MySQL :
+## Base de données
+Une seule table : `skills`
 
-   ```bash
-   docker compose exec php docker-php-ext-install pdo_mysql
-   docker compose restart php
-   ```
+| Colonne  | Type         | Description |
+|----------|--------------|-------------|
+| id       | INT          | clé primaire, auto-incrémentée |
+| name     | VARCHAR(100) | nom de la compétence |
+| category | VARCHAR(100) | catégorie |
+| level    | ENUM         | Beginner, Intermediate, Advanced |
 
-   Cette installation est à refaire si le conteneur PHP est recréé. Pour une installation reproductible, utiliser un Dockerfile dans une évolution du projet.
+## Installation
+1. Installer et lancer Docker Desktop.
+2. Ouvrir un terminal dans le dossier `skillhub-php`.
+3. Lancer : `docker compose up -d --build`
+4. Ouvrir le site : http://localhost:8080
+5. phpMyAdmin : http://localhost:8081 (identifiants dans `.env`)
 
-## Accès
-
-- PHP : http://localhost:8000
-- phpMyAdmin : http://localhost:8081 (utilisateur `root`, mot de passe défini dans `.env`)
-- MySQL depuis la machine hôte : `127.0.0.1:3307`
-- MySQL depuis PHP : `mysql:3306` (nom du service Docker, pas localhost).
-
-## Développement
-
-Placer les fichiers PHP dans `src/`. Créer la structure et les données de test de la base selon le brief. Ne pas versionner `.env` ni les identifiants réels.
-
-## Arrêt
-
-`docker compose down` arrête les services et conserve les données MySQL.
-
-Attention : `docker compose down -v` supprime également les données du volume.
+## Commandes utiles
+- Voir les erreurs : `docker compose logs web`
+- Arrêter : `docker compose down`
+- Réinitialiser la base (efface les données) : `docker compose down -v`
